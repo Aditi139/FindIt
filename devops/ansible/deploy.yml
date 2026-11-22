@@ -1,0 +1,142 @@
+---
+# FindIt - Single Ansible Playbook for Automated Deployment
+# Run command: ansible-playbook -i inventory.ini deploy.yml
+
+- name: Deploy FindIt Smart Campus Lost and Found System
+  hosts: campus_servers
+  become: yes
+  vars:
+    app_root: "/var/www/findit"
+    source_root: "{{ playbook_dir }}/../.."
+
+  tasks:
+    - name: 1. Update APT package cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: 2. Install essential system dependencies (Node.js, npm, SQLite, Nginx, build tools)
+      apt:
+        name:
+          - nodejs
+          - npm
+          - sqlite3
+          - nginx
+          - git
+          - build-essential
+        state: present
+
+    - name: 3. Create web application root and subdirectories
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: '0755'
+      loop:
+        - "{{ app_root }}"
+        - "{{ app_root }}/backend"
+        - "{{ app_root }}/backend/uploads"
+        - "{{ app_root }}/frontend"
+        - "{{ app_root }}/database"
+
+    - name: 4. Copy backend source code and configuration
+      copy:
+        src: "{{ source_root }}/backend/src"
+        dest: "{{ app_root }}/backend/"
+        owner: www-data
+        group: www-data
+        mode: '0755'
+
+    - name: 5. Copy backend package.json and environment file
+      copy:
+        src: "{{ item.src }}"
+        dest: "{{ item.dest }}"
+        owner: www-data
+        group: www-data
+        mode: '0644'
+      loop:
+        - { src: "{{ source_root }}/backend/package.json", dest: "{{ app_root }}/backend/package.json" }
+        - { src: "{{ source_root }}/backend/.env", dest: "{{ app_root }}/backend/.env" }
+
+    - name: 6. Copy frontend static files
+      copy:
+        src: "{{ source_root }}/frontend/"
+        dest: "{{ app_root }}/frontend/"
+        owner: www-data
+        group: www-data
+        mode: '0755'
+
+    - name: 7. Copy database schema and seed files (preserving existing findit.db)
+      copy:
+        src: "{{ source_root }}/database/{{ item }}"
+        dest: "{{ app_root }}/database/{{ item }}"
+        owner: www-data
+        group: www-data
+        mode: '0644'
+      loop:
+        - schema.sql
+        - seed.sql
+
+    - name: 8a. Check if backend dependencies are already installed
+      stat:
+        path: "{{ app_root }}/backend/node_modules/sqlite3"
+      register: backend_deps
+
+    - name: 8b. Install backend production dependencies on Linux if missing
+      command: npm install --omit=dev
+      args:
+        chdir: "{{ app_root }}/backend"
+      become_user: www-data
+      environment:
+        npm_config_cache: "{{ app_root }}/.npm"
+      when: not backend_deps.stat.exists
+
+    - name: 9. Configure systemd service for FindIt Node.js app
+      copy:
+        src: "{{ playbook_dir }}/../systemd/findit.service"
+        dest: "/etc/systemd/system/findit.service"
+        mode: '0644'
+
+    - name: 10. Reload systemd daemon and start FindIt service
+      systemd:
+        name: findit
+        daemon_reload: yes
+        enabled: yes
+        state: restarted
+
+    - name: 11. Configure Nginx reverse proxy
+      copy:
+        src: "{{ playbook_dir }}/../nginx/findit.conf"
+        dest: "/etc/nginx/sites-available/findit.conf"
+        mode: '0644'
+
+    - name: 12. Enable Nginx site configuration
+      file:
+        src: "/etc/nginx/sites-available/findit.conf"
+        dest: "/etc/nginx/sites-enabled/findit.conf"
+        state: link
+
+    - name: 13. Remove default Nginx welcome site
+      file:
+        path: "/etc/nginx/sites-enabled/default"
+        state: absent
+
+    - name: 14. Test and reload Nginx service
+      service:
+        name: nginx
+        state: reloaded
+
+    - name: 15. Verify deployment via Nginx Port 80 (/api/health)
+      uri:
+        url: "http://127.0.0.1/api/health"
+        status_code: 200
+        return_content: yes
+      register: health_check
+      retries: 5
+      delay: 2
+      until: health_check.status == 200
+
+    - name: 16. Print Health Status Confirmation
+      debug:
+        msg: "FindIt successfully deployed via Ansible! Response: {{ health_check.content }}"

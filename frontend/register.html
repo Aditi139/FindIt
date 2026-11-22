@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration – FindIt Campus Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">FindIt</span>
+                <span class="brand-text">
+                    <strong>Campus Lost &amp; Found</strong>
+                    <small>University Registry Portal</small>
+                </span>
+            </a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks"></ul>
+        </div>
+    </nav>
+
+    <!-- Auth Card Container -->
+    <main class="auth-wrapper">
+        <div class="auth-card auth-card-wide">
+            <div class="auth-header">
+                <span class="auth-eyebrow">New Student Portal Account</span>
+                <h2>Student Registration</h2>
+                <p>Create your account to report lost or found belongings and track claims.</p>
+            </div>
+
+            <!-- Alert Notification -->
+            <div id="authAlert" class="alert" style="display: none;"></div>
+
+            <!-- Registration Form -->
+            <form id="registerForm" novalidate>
+                <div class="form-group">
+                    <label for="regName">Full Name <span class="req">*</span></label>
+                    <input type="text" id="regName" class="form-control" placeholder="e.g. Aditi Sharma" autocomplete="name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regEmail">Campus Email <span class="req">*</span></label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="name@campus.edu" autocomplete="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPhone">Contact Phone <span class="opt">(Optional)</span></label>
+                        <input type="tel" id="regPhone" class="form-control" placeholder="+91 98765 43210" autocomplete="tel">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="regPassword">Password <span class="req">*</span></label>
+                        <input type="password" id="regPassword" class="form-control" placeholder="Minimum 6 characters" autocomplete="new-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">Confirm Password <span class="req">*</span></label>
+                        <input type="password" id="regConfirmPassword" class="form-control" placeholder="Re-enter password" autocomplete="new-password" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+
+            <div class="auth-footer">
+                Already registered? <a href="login.html">Log in here</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-inner">
+            <p><strong>FindIt</strong> &ndash; Smart Campus Lost &amp; Found Management System</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

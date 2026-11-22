@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Inspection &amp; Exact Matching – FindIt</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">FindIt</span>
+                <span class="brand-text">
+                    <strong>Campus Lost &amp; Found</strong>
+                    <small>University Registry Portal</small>
+                </span>
+            </a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks"></ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container page-main">
+
+        <!-- Single Item Details View -->
+        <div id="itemDetailsContainer">
+            <div class="loading-box">Loading item details...</div>
+        </div>
+
+        <!-- Smart Matching Engine Section -->
+        <section class="matches-section">
+            <div class="section-header">
+                <div>
+                    <h2>Exact Smart Matches (100/100)</h2>
+                    <p class="section-subtitle">
+                        Opposite-type comparison only (Category: 30 pts &bull; Colour: 25 pts &bull; Location: 25 pts &bull; Title/Model &amp; Description: 20 pts)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Match cards rendered here -->
+            <div id="smartMatchesContainer">
+                <div class="loading-box">Checking opposite-type items for exact 100/100 matches...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Claim Submission Modal -->
+    <div id="claimModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="claimModalTitle">Submit Ownership Claim</h3>
+                <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="claimForm">
+                <div class="modal-body">
+                    <div id="claimModalAlert" class="alert" style="display: none;"></div>
+
+                    <div class="alert alert-info">
+                        <strong>Manual Admin Verification:</strong> To protect belongings, the campus administrator will inspect your ownership proof and compare item reports before approving any claim.
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proofDescription">Proof of Ownership <span class="req">*</span></label>
+                        <textarea id="proofDescription" class="form-control" rows="4" placeholder="Describe unique identifying marks, stickers, serial numbers, wallpaper, or contents inside..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="claimantContact">Your Contact Phone / Extension <span class="req">*</span></label>
+                        <input type="text" id="claimantContact" class="form-control" placeholder="+91 98765 43210" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelClaimBtn">Cancel</button>
+                    <button type="submit" id="submitClaimBtn" class="btn btn-primary">Submit for Admin Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-inner">
+            <p><strong>FindIt</strong> &ndash; Smart Campus Lost &amp; Found Management System</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/claims.js"></script>
+</body>
+</html>

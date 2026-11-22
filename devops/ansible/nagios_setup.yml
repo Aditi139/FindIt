@@ -1,0 +1,261 @@
+---
+# FindIt - Nagios Core Installation & Configuration Playbook
+# Run: ansible-playbook -i inventory.ini nagios_setup.yml --ask-become-pass
+#
+# This playbook:
+# 1. Installs Nagios Core 4.5.9 from source
+# 2. Installs Nagios Plugins 2.4.12
+# 3. Configures HTTP monitoring for FindIt website
+# 4. Enables Nagios web interface on port 8080
+
+- name: Install and Configure Nagios Core for FindIt Monitoring
+  hosts: campus_servers
+  become: yes
+  vars:
+    nagios_version: "4.5.9"
+    nagios_plugins_version: "2.4.12"
+    nagios_src_dir: "/tmp/nagios-build"
+    nagios_home: "/usr/local/nagios"
+    nagios_web_port: "8080"
+    htpasswd_user: "nagiosadmin"
+    htpasswd_pass: "admin123"
+
+  tasks:
+    # ── Step 1: Install Build Dependencies ──
+    - name: 1. Install build dependencies for Nagios Core
+      apt:
+        name:
+          - autoconf
+          - gcc
+          - libc6
+          - make
+          - wget
+          - unzip
+          - apache2
+          - apache2-utils
+          - php
+          - libapache2-mod-php
+          - libgd-dev
+          - libssl-dev
+          - libmcrypt-dev
+          - bc
+          - gawk
+          - dc
+          - build-essential
+          - snmp
+          - libnet-snmp-perl
+          - gettext
+          - fping
+          - openssl
+        state: present
+        update_cache: yes
+
+    # ── Step 2: Create Nagios User and Group ──
+    - name: 2a. Create nagios system group
+      group:
+        name: nagios
+        state: present
+
+    - name: 2b. Create nagcmd group (for web commands)
+      group:
+        name: nagcmd
+        state: present
+
+    - name: 2c. Create nagios system user
+      user:
+        name: nagios
+        groups: nagios,nagcmd
+        system: yes
+        shell: /bin/false
+        create_home: no
+
+    - name: 2d. Add www-data to nagcmd group
+      user:
+        name: www-data
+        groups: nagcmd
+        append: yes
+
+    # ── Step 3: Download and Compile Nagios Core ──
+    - name: 3a. Create build directory
+      file:
+        path: "{{ nagios_src_dir }}"
+        state: directory
+
+    - name: 3b. Check if Nagios Core is already installed
+      stat:
+        path: "{{ nagios_home }}/bin/nagios"
+      register: nagios_binary
+
+    - name: 3c. Download Nagios Core source
+      get_url:
+        url: "https://github.com/NagiosEnterprises/nagioscore/releases/download/nagios-{{ nagios_version }}/nagios-{{ nagios_version }}.tar.gz"
+        dest: "{{ nagios_src_dir }}/nagios-{{ nagios_version }}.tar.gz"
+      when: not nagios_binary.stat.exists
+
+    - name: 3d. Extract Nagios Core source
+      unarchive:
+        src: "{{ nagios_src_dir }}/nagios-{{ nagios_version }}.tar.gz"
+        dest: "{{ nagios_src_dir }}"
+        remote_src: yes
+      when: not nagios_binary.stat.exists
+
+    - name: 3e. Compile and install Nagios Core
+      shell: |
+        cd {{ nagios_src_dir }}/nagios-{{ nagios_version }}
+        ./configure --with-httpd-conf=/etc/apache2/sites-enabled
+        make all
+        make install
+        make install-daemoninit
+        make install-commandmode
+        make install-config
+        make install-webconf
+      when: not nagios_binary.stat.exists
+
+    # ── Step 4: Download and Compile Nagios Plugins ──
+    - name: 4a. Check if Nagios Plugins are installed
+      stat:
+        path: "{{ nagios_home }}/libexec/check_http"
+      register: nagios_plugins
+
+    - name: 4b. Download Nagios Plugins source
+      get_url:
+        url: "https://github.com/nagios-plugins/nagios-plugins/releases/download/release-{{ nagios_plugins_version }}/nagios-plugins-{{ nagios_plugins_version }}.tar.gz"
+        dest: "{{ nagios_src_dir }}/nagios-plugins-{{ nagios_plugins_version }}.tar.gz"
+      when: not nagios_plugins.stat.exists
+
+    - name: 4c. Extract Nagios Plugins source
+      unarchive:
+        src: "{{ nagios_src_dir }}/nagios-plugins-{{ nagios_plugins_version }}.tar.gz"
+        dest: "{{ nagios_src_dir }}"
+        remote_src: yes
+      when: not nagios_plugins.stat.exists
+
+    - name: 4d. Compile and install Nagios Plugins
+      shell: |
+        cd {{ nagios_src_dir }}/nagios-plugins-{{ nagios_plugins_version }}
+        ./configure --with-nagios-user=nagios --with-nagios-group=nagios
+        make
+        make install
+      when: not nagios_plugins.stat.exists
+
+    # ── Step 5: Configure Apache for Nagios Web Interface ──
+    - name: 5a. Enable required Apache modules
+      apache2_module:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - rewrite
+        - cgi
+
+    - name: 5b. Set Nagios web admin password
+      command: htpasswd -cb {{ nagios_home }}/etc/htpasswd.users {{ htpasswd_user }} {{ htpasswd_pass }}
+
+    - name: 5b-2. Disable Apache default port-80 site to avoid conflict with Nginx
+      file:
+        path: /etc/apache2/sites-enabled/000-default.conf
+        state: absent
+
+    - name: 5b-3. Remove Listen 80 from Apache ports.conf so Nginx keeps port 80
+      lineinfile:
+        path: /etc/apache2/ports.conf
+        regexp: '^Listen\s+80\s*$'
+        line: '# Listen 80 (disabled for Nginx reverse proxy)'
+        backup: yes
+
+    - name: 5c. Configure Apache to serve Nagios on port {{ nagios_web_port }}
+      copy:
+        content: |
+          # Nagios Apache Configuration - Port {{ nagios_web_port }}
+          Listen {{ nagios_web_port }}
+
+          <VirtualHost *:{{ nagios_web_port }}>
+              ServerName localhost
+
+              ScriptAlias /nagios/cgi-bin "{{ nagios_home }}/sbin"
+              Alias /nagios "{{ nagios_home }}/share"
+
+              <Directory "{{ nagios_home }}/sbin">
+                  Options ExecCGI
+                  AllowOverride None
+                  Order allow,deny
+                  Allow from all
+                  Require all granted
+                  AuthName "Nagios Access"
+                  AuthType Basic
+                  AuthUserFile {{ nagios_home }}/etc/htpasswd.users
+                  Require valid-user
+              </Directory>
+
+              <Directory "{{ nagios_home }}/share">
+                  Options None
+                  AllowOverride None
+                  Order allow,deny
+                  Allow from all
+                  Require all granted
+                  AuthName "Nagios Access"
+                  AuthType Basic
+                  AuthUserFile {{ nagios_home }}/etc/htpasswd.users
+                  Require valid-user
+              </Directory>
+          </VirtualHost>
+        dest: /etc/apache2/sites-enabled/nagios.conf
+        mode: '0644'
+
+    # ── Step 6: Deploy FindIt Monitoring Configuration ──
+    - name: 6a. Copy FindIt HTTP monitoring configuration
+      copy:
+        src: "{{ playbook_dir }}/../nagios/findit_http.cfg"
+        dest: "{{ nagios_home }}/etc/objects/findit_http.cfg"
+        owner: nagios
+        group: nagios
+        mode: '0644'
+
+    - name: 6b. Include FindIt config in Nagios main configuration
+      lineinfile:
+        path: "{{ nagios_home }}/etc/nagios.cfg"
+        line: "cfg_file={{ nagios_home }}/etc/objects/findit_http.cfg"
+        state: present
+        insertafter: "^cfg_file="
+
+    # ── Step 7: Validate and Start Services ──
+    - name: 7a. Validate Nagios configuration
+      command: "{{ nagios_home }}/bin/nagios -v {{ nagios_home }}/etc/nagios.cfg"
+      register: nagios_verify
+      changed_when: false
+
+    - name: 7b. Print Nagios configuration validation result
+      debug:
+        msg: "{{ nagios_verify.stdout_lines[-5:] }}"
+
+    - name: 7c. Restart Apache web server
+      service:
+        name: apache2
+        state: restarted
+        enabled: yes
+
+    - name: 7d. Start Nagios Core service
+      service:
+        name: nagios
+        state: restarted
+        enabled: yes
+
+    # ── Step 8: Verify Nagios is Running ──
+    - name: 8a. Wait for Nagios web interface to become available
+      uri:
+        url: "http://127.0.0.1:{{ nagios_web_port }}/nagios/"
+        user: "{{ htpasswd_user }}"
+        password: "{{ htpasswd_pass }}"
+        force_basic_auth: yes
+        status_code: 200
+      register: nagios_web_check
+      retries: 3
+      delay: 5
+
+    - name: 8b. Print Nagios deployment summary
+      debug:
+        msg: |
+          ✅ Nagios Core {{ nagios_version }} installed successfully!
+          📊 Web Interface: http://localhost:{{ nagios_web_port }}/nagios/
+          👤 Username: {{ htpasswd_user }}
+          🔑 Password: {{ htpasswd_pass }}
+          📋 Monitoring: FindIt Homepage, API Health, Items API

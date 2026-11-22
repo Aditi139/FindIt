@@ -1,0 +1,44 @@
+# Node dependencies
+node_modules/
+package-lock.json
+
+# Environment variables
+.env
+
+# SQLite Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Uploaded item photos (preserve folder)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Operating system files
+Thumbs.db
+.DS_Store
+
+
+# Backup folders
+backups/
+devops/backup/
+
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+backend/.env
+
+# Local database
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Local uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Ansible local inventory
+devops/ansible/inventory.ini

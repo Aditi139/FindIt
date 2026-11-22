@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindIt – Smart Campus Lost & Found Registry</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">FindIt</span>
+                <span class="brand-text">
+                    <strong>Campus Lost &amp; Found</strong>
+                    <small>University Registry Portal</small>
+                </span>
+            </a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks"></ul>
+        </div>
+    </nav>
+
+    <!-- Clean Editorial Hero Header -->
+    <header class="hero">
+        <div class="container hero-inner">
+            <div class="hero-content">
+                <span class="hero-eyebrow">Campus Belongings Recovery Desk</span>
+                <h1>Find What’s Lost. Reclaim What’s Yours.</h1>
+                <p>Report misplaced belongings, browse verified campus found items, inspect transparent 100-point rule-based matches, and complete manual administrator verification.</p>
+                <div class="hero-actions">
+                    <a href="report-lost.html" class="btn btn-amber">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        Report Lost Item
+                    </a>
+                    <a href="report-found.html" class="btn btn-teal">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                        Report Found Item
+                    </a>
+                </div>
+            </div>
+            <aside class="hero-summary-box" aria-label="How FindIt Works">
+                <h3>Verification Workflow</h3>
+                <ol class="workflow-steps">
+                    <li><span>1</span>Report a lost or found item with colour, location &amp; details</li>
+                    <li><span>2</span>Review exact 100/100 opposite-type match suggestions</li>
+                    <li><span>3</span>Submit ownership proof for manual campus admin approval</li>
+                </ol>
+            </aside>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container page-main">
+
+        <!-- Live Statistics Counter -->
+        <section class="stats-grid" aria-label="Campus Portal Statistics">
+            <div class="stat-card stat-lost">
+                <div class="stat-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <div class="stat-info">
+                    <h3 id="statTotalLost">0</h3>
+                    <p>Reported Lost Items</p>
+                </div>
+            </div>
+            <div class="stat-card stat-found">
+                <div class="stat-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </div>
+                <div class="stat-info">
+                    <h3 id="statTotalFound">0</h3>
+                    <p>Reported Found Items</p>
+                </div>
+            </div>
+            <div class="stat-card stat-returned">
+                <div class="stat-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="stat-info">
+                    <h3 id="statTotalReturned">0</h3>
+                    <p>Reunited &amp; Returned</p>
+                </div>
+            </div>
+            <div class="stat-card stat-claims">
+                <div class="stat-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="stat-info">
+                    <h3 id="statActiveClaims">0</h3>
+                    <p>Claims Under Review</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Console -->
+        <section class="filter-card" aria-label="Search and Filter Items">
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label for="filterSearch">Search Keywords</label>
+                    <input type="text" id="filterSearch" class="form-control" placeholder="Search by item title, campus location, or colour...">
+                </div>
+                <div class="form-group">
+                    <label for="filterType">Report Type</label>
+                    <select id="filterType" class="form-control">
+                        <option value="">All Types</option>
+                        <option value="lost">Lost Items</option>
+                        <option value="found">Found Items</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filterCategory">Category</label>
+                    <select id="filterCategory" class="form-control">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="ID Cards">ID Cards</option>
+                        <option value="Bags">Bags</option>
+                        <option value="Books">Books</option>
+                        <option value="Keys">Keys</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filterStatus">Status</label>
+                    <select id="filterStatus" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option value="open">Open</option>
+                        <option value="pending_claim">Claim Pending</option>
+                        <option value="returned">Returned</option>
+                    </select>
+                </div>
+                <div class="form-group filter-reset-group">
+                    <button id="filterReset" type="button" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Directory Header -->
+        <div class="section-header">
+            <div>
+                <h2>Campus Items Directory</h2>
+                <p class="section-subtitle">Browse reported belongings across campus buildings and inspect exact matches.</p>
+            </div>
+            <span id="resultsCount" class="results-pill">Showing 0 items</span>
+        </div>
+
+        <!-- Items Grid Container -->
+        <section class="items-grid" id="itemsGrid">
+            <!-- Populated dynamically by items.js -->
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-inner">
+            <p><strong>FindIt</strong> &ndash; Smart Campus Lost &amp; Found Management System</p>
+            <p class="footer-note">Verified manually by Campus Administration &bull; Rule-based exact matching</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/items.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Submitted Claims – FindIt</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">FindIt</span>
+                <span class="brand-text">
+                    <strong>Campus Lost &amp; Found</strong>
+                    <small>University Registry Portal</small>
+                </span>
+            </a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks"></ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container page-main">
+        <div class="page-header-bar">
+            <div>
+                <span class="page-eyebrow">Student Claim Tracker</span>
+                <h1>My Submitted Claims</h1>
+                <p>Track verification progress, read administrator messages, and respond to additional proof requests.</p>
+            </div>
+            <a href="index.html" class="btn btn-secondary">Explore Items</a>
+        </div>
+
+        <div id="myClaimsAlert" class="alert" style="display: none;"></div>
+
+        <div id="myClaimsContainer">
+            <div class="loading-box">Loading your claims...</div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-inner">
+            <p><strong>FindIt</strong> &ndash; Smart Campus Lost &amp; Found Management System</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/claims.js"></script>
+</body>
+</html>

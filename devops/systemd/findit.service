@@ -1,0 +1,23 @@
+# FindIt - Systemd Service Configuration
+# Path on Linux Server: /etc/systemd/system/findit.service
+
+[Unit]
+Description=FindIt Smart Campus Lost and Found Node.js Application
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/findit/backend
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PORT=3000
+
+# Security Sandbox
+ProtectSystem=full
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

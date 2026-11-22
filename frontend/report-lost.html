@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Lost Item – FindIt</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="brand">
+                <span class="brand-badge">FindIt</span>
+                <span class="brand-text">
+                    <strong>Campus Lost &amp; Found</strong>
+                    <small>University Registry Portal</small>
+                </span>
+            </a>
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="navLinks"></ul>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="container page-main-narrow">
+        <div class="form-card form-card-lost">
+            <div class="form-card-header">
+                <div class="form-type-icon lost">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div>
+                    <span class="badge badge-lost badge-inline">LOST ITEM REPORT</span>
+                    <h2>Report a Lost Belonging</h2>
+                    <p>Provide accurate brand, model, colour, and location details so exact matches with found reports can be identified.</p>
+                </div>
+            </div>
+
+            <div id="reportAlert" class="alert" style="display: none;"></div>
+
+            <form id="reportForm">
+                <input type="hidden" id="itemType" value="lost">
+
+                <div class="form-group">
+                    <label for="itemTitle">Item Title &amp; Brand / Model <span class="req">*</span></label>
+                    <input type="text" id="itemTitle" class="form-control" placeholder="e.g. Dell XPS 13 Laptop or Blue Wildcraft Backpack" required>
+                    <small class="field-hint">Include brand and model name when known for accurate 100/100 matching.</small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="itemCategory">Category <span class="req">*</span></label>
+                        <select id="itemCategory" class="form-control" required>
+                            <option value="">Select Category</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="ID Cards">ID Cards</option>
+                            <option value="Bags">Bags</option>
+                            <option value="Books">Books</option>
+                            <option value="Keys">Keys</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemColor">Primary Colour <span class="req">*</span></label>
+                        <input type="text" id="itemColor" class="form-control" placeholder="e.g. Black, Silver, Navy Blue" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="itemLocation">Last Seen Location <span class="req">*</span></label>
+                        <input type="text" id="itemLocation" class="form-control" placeholder="e.g. Central Library 2nd Floor" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemDate">Date Lost <span class="req">*</span></label>
+                        <input type="date" id="itemDate" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="itemDescription">Identifying Description <span class="opt">(Optional)</span></label>
+                    <textarea id="itemDescription" class="form-control" rows="4" placeholder="Describe distinguishing marks, stickers, scratches, case colour, or contents..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="itemImage">Item Photograph <span class="opt">(Optional)</span></label>
+                    <input type="file" id="itemImage" class="form-control file-input" accept="image/jpeg,image/png,image/webp">
+                    <small class="field-hint">Supported formats: JPG, PNG, WebP (max 5 MB).</small>
+
+                    <div id="imagePreviewWrapper" class="image-preview-box" style="display: none;">
+                        <img id="imagePreviewImg" alt="Selected item preview">
+                        <div class="image-preview-meta">
+                            <span id="imagePreviewName"></span>
+                            <button type="button" id="removeImageBtn" class="btn btn-secondary btn-sm">Remove Photo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="index.html" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" id="submitBtn" class="btn btn-danger">Publish Lost Report</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-inner">
+            <p><strong>FindIt</strong> &ndash; Smart Campus Lost &amp; Found Management System</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/report.js"></script>
+</body>
+</html>
