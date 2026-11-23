@@ -1,0 +1,128 @@
+name: FindIt CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: findit-production-deployment
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: CI - Validate Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install Backend Dependencies
+        run: npm ci --prefix backend --omit=dev
+
+      - name: Validate JavaScript Syntax
+        run: |
+          find backend/src -type f -name '*.js' -print0 |
+          xargs -0 -r -n1 node --check
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Ansible
+        run: pip install ansible-core
+
+      - name: Validate Ansible Playbook
+        run: |
+          cat > /tmp/inventory.ini <<'EOF'
+          [campus_servers]
+          localhost ansible_connection=local
+
+          [campus_servers:vars]
+          ansible_python_interpreter=/usr/bin/python3
+          EOF
+
+          ansible-playbook \
+            -i /tmp/inventory.ini \
+            devops/ansible/deploy.yml \
+            --syntax-check
+
+  deploy:
+    name: CD - Deploy to Existing EC2
+    needs: validate
+    runs-on: ubuntu-latest
+
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy through SSH
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/findit_ec2
+          chmod 600 ~/.ssh/findit_ec2
+
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/findit_ec2 \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$EC2_USER@$EC2_HOST" 'bash -s' <<'REMOTE'
+
+          set -euo pipefail
+
+          REPO="https://github.com/Aditi139/FindIt.git"
+          APP_DIR="$HOME/FindIt_CICD"
+
+          if [ ! -d "$APP_DIR/.git" ]; then
+              git clone "$REPO" "$APP_DIR"
+          fi
+
+          cd "$APP_DIR"
+
+          git fetch origin
+          git checkout main
+          git reset --hard origin/main
+
+          cat > devops/ansible/inventory.ini <<'EOF'
+          [campus_servers]
+          localhost ansible_connection=local
+
+          [campus_servers:vars]
+          ansible_python_interpreter=/usr/bin/python3
+          app_directory=/var/www/findit
+          EOF
+
+          ansible-playbook \
+            -i devops/ansible/inventory.ini \
+            devops/ansible/deploy.yml
+
+          echo "=== FindIt API Health Check ==="
+          curl -fsS http://127.0.0.1/api/health
+
+          echo
+          echo "FindIt deployment successful!"
+
+          REMOTE
