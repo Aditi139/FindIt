@@ -19,7 +19,6 @@
       apt:
         name:
           - nodejs
-          - npm
           - sqlite3
           - nginx
           - git
@@ -48,16 +47,21 @@
         group: www-data
         mode: '0755'
 
-    - name: 5. Copy backend package.json and environment file
+    - name: 5a. Copy backend package.json
       copy:
-        src: "{{ item.src }}"
-        dest: "{{ item.dest }}"
+        src: "{{ source_root }}/backend/package.json"
+        dest: "{{ app_root }}/backend/package.json"
         owner: www-data
         group: www-data
         mode: '0644'
-      loop:
-        - { src: "{{ source_root }}/backend/package.json", dest: "{{ app_root }}/backend/package.json" }
-        - { src: "{{ source_root }}/backend/.env", dest: "{{ app_root }}/backend/.env" }
+
+    - name: 5b. Copy backend package lock file
+      copy:
+        src: "{{ source_root }}/backend/package-lock.json"
+        dest: "{{ app_root }}/backend/package-lock.json"
+        owner: www-data
+        group: www-data
+        mode: '0644'
 
     - name: 6. Copy frontend static files
       copy:
@@ -78,19 +82,12 @@
         - schema.sql
         - seed.sql
 
-    - name: 8a. Check if backend dependencies are already installed
-      stat:
-        path: "{{ app_root }}/backend/node_modules/sqlite3"
-      register: backend_deps
-
-    - name: 8b. Install backend production dependencies on Linux if missing
-      command: npm install --omit=dev
+    - name: 8. Install backend production dependencies from lock file
+      command: npm ci --omit=dev
       args:
         chdir: "{{ app_root }}/backend"
-      become_user: www-data
       environment:
         npm_config_cache: "{{ app_root }}/.npm"
-      when: not backend_deps.stat.exists
 
     - name: 9. Configure systemd service for FindIt Node.js app
       copy:
